@@ -242,6 +242,14 @@ const restorePurchases = async () => {
 - [ ] Apps with social media capabilities are placed in the "Social Media" Time Allowances category and show a "Social Media" content descriptor on their product page — based on actual capabilities, not the selected App Store category
 - [ ] If social media capabilities are disabled for users under 13, the app is excluded from the Social Media Time Allowance category for that age group
 
+**App Store Connect content descriptors (November 2026)**
+
+- [ ] Answer both questions when submitting an app update or editing the questionnaire. [Apple requires answers for all apps by January 12, 2027](https://developer.apple.com/news/?id=yxkh08us), even when both answers are No.
+- [ ] **Shared Location** covers sharing a person's real-world location with others, including a one-time approximate position or a live location. A map or location permission alone is insufficient evidence.
+- [ ] **Dating and Relationships** covers features that connect people for dating or relationships. It also covers virtual companions that engage in romantic or sexual exchanges, including scripted ones. A general-purpose chat feature alone is insufficient evidence. Expect a minimum rating of 18+ when this descriptor applies.
+- [ ] Check [regional ratings](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions). Brazil assigns A16 for Shared Location and A18 for Dating and Relationships. Check for a verified official Brazilian rating before reporting a mismatch.
+- [ ] Compare actual feature behavior with the submitted answers. If the questionnaire is unavailable, list the answers to verify in App Store Connect.
+
 **Republic of Korea (August 2026 changes):**
 - [ ] Games/Entertainment apps with an official GRAC rating may override the Korean App Store age rating by providing the GRAC Rating Classification Number (RCN) at submission (All / 12+ / 15+ / 19+)
 - [ ] From October 2026, "infrequent profanity and crude humor" and "infrequent mature or suggestive themes" descriptors move from "All" to 12+ in Korea — expect an automatic rating bump if either applies
@@ -539,6 +547,12 @@ Flag `GCRequiresControllerUserInteraction = true` as an invalid top-level Boolea
 - [ ] Phase out deprecated features, frameworks, technologies
 - [ ] Use APIs/frameworks for intended purposes
 - [ ] Indicate framework integration in app description
+
+**App Store Connect upload check — On-Demand Resources**
+
+- [ ] [Apple announced on November 12, 2026](https://developer.apple.com/help/app-store-connect/release-notes/) that uploads containing On-Demand Resources (ODR) will stop being accepted in early 2027 for new apps and apps that have never used ODR. Confirm the effective date before reporting a current upload block.
+- [ ] Check the release archive for ODR packs. Inspect [Xcode build settings](https://developer.apple.com/documentation/xcode/build-settings-reference) and resource tags together. `ENABLE_ON_DEMAND_RESOURCES = YES` alone does not show the build contains tagged assets.
+- [ ] Verify the app's prior ODR use from release history. If unknown, ask for confirmation. For existing ODR users, recommend [Background Assets](https://developer.apple.com/documentation/backgroundassets) migration without applying the first-use restriction.
 
 **Swift code patterns to flag:**
 ```swift

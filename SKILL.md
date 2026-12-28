@@ -166,6 +166,7 @@ const text = "Also available on Android"; // REJECTION
 - [ ] Digital purchases use StoreKit unless an applicable storefront, entitlement, or 3.1.3 exception permits another method
 - [ ] Restore purchases implemented
 - [ ] Subscription terms clearly displayed
+- [ ] Verify that [subscription retention messages](rules/3-business.md#subscription-retention-messages) omit specific prices, discounts, and promotional offers from each localized header and body.
 - [ ] Loot box odds disclosed if applicable
 - [ ] Purchase links use permitted destinations under the applicable regional terms (3.1.1(a)); US storefront links do not require an entitlement
 - [ ] Credits/currencies don't expire
@@ -187,6 +188,7 @@ const text = "Also available on Android"; // REJECTION
 
 ### Performance (Section 2.x)
 - [ ] Age rating questionnaire's social media capability questions answered (mandatory for submissions starting September 2026; apps with a social feed get a "Social Media" descriptor and Time Allowances category)
+- [ ] Complete both [age rating declarations](rules/2-performance.md#236-age-rating) for Shared Location and Dating and Relationships on app updates or questionnaire edits. The deadline for all apps is January 12, 2027.
 - [ ] No crashes or bugs
 - [ ] Tested on both iPhone and iPad — App Review currently reviews on iPad Air 11-inch (M3) and iPhone 17 Pro Max (as of August 2026)
 - [ ] All features complete and functional
@@ -198,6 +200,7 @@ const text = "Also available on Android"; // REJECTION
 - [ ] IPv6 tested and functional
 - [ ] Demo account provided if needed
 - [ ] Using only public APIs
+- [ ] For new apps or first-time use of [On-Demand Resources](rules/2-performance.md#251-public-apis-and-current-os), check the early 2027 upload restriction against the release build.
 - [ ] No deprecated APIs
 - [ ] Proper background mode usage
 
@@ -206,6 +209,7 @@ const text = "Also available on Android"; // REJECTION
 - [ ] No copycat concerns
 - [ ] Original app name and branding
 - [ ] No duplicate Bundle ID spam or low-effort saturated-category clones
+- [ ] For an [App Replacement](rules/4-design.md#43a-bundle-id-restrictions), verify the entitlement and migration flow before flagging duplicate apps.
 - [ ] Live Activities, push notifications, and Game Center are not used for spam, phishing, or unsolicited messages
 - [ ] Extensions comply with guidelines
 - [ ] Login alternatives if using social login
@@ -213,11 +217,13 @@ const text = "Also available on Android"; // REJECTION
 
 ### Legal (Section 5.x)
 - [ ] No content or features facilitating human trafficking or child exploitation; Section 5 requires App Store removal and a block from alternative distribution
+- [ ] For China mainland distribution, verify both [App Compliance declarations](rules/5-legal.md#china-mainland-distribution). Existing apps need verified answers by January 31, 2027.
 - [ ] No unlicensed third-party content
 - [ ] Proper Apple trademark usage
 - [ ] Gambling license if applicable (with real location-based geo-restriction)
 - [ ] VPN uses NEVPNManager API
 - [ ] COPPA/GDPR compliance for kids
+- [ ] Check [regional age assurance](rules/5-legal.md#regional-age-assurance) and parental consent requirements where applicable.
 - [ ] Review prompts use the system API only (no custom prompts)
 - [ ] No review, chart, search, or referral manipulation (5.6)
 
