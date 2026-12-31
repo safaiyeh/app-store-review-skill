@@ -104,15 +104,15 @@ if (__DEV__) {
 
 All metadata — including privacy information, app description, screenshots, and previews — must accurately reflect the core app experience and remain up-to-date.
 
-### 2.3.1 Hidden/Undocumented Features and Misleading Marketing
+### 2.3.1 Feature Disclosure and Misleading Marketing
 
 #### 2.3.1(a) Feature Disclosure
 
-- [ ] Do NOT include hidden, dormant, or undocumented features
-- [ ] App functionality must be clear to end users and App Review
-- [ ] All new features must be described with specificity in Notes for Review
+- [ ] All new features, functionality, and product changes must be described with specificity in Notes for Review
 - [ ] Generic descriptions will be REJECTED
 - [ ] All new features must be accessible for review
+
+The prohibition on hidden, dormant, or undocumented features moved to [2.5.19](#2519-hidden-dormant-or-undocumented-features) in October 2026. Cite 2.3.1 for disclosure/marketing findings and 2.5.19 for concealed functionality.
 
 **Misleading marketing — whether within or outside the App Store — is grounds for removal from the App Store, a block from installing via alternative distribution, and termination of the developer account:**
 - Promoting content/services app doesn't offer
@@ -242,6 +242,14 @@ const restorePurchases = async () => {
 - [ ] Apps with social media capabilities are placed in the "Social Media" Time Allowances category and show a "Social Media" content descriptor on their product page — based on actual capabilities, not the selected App Store category
 - [ ] If social media capabilities are disabled for users under 13, the app is excluded from the Social Media Time Allowance category for that age group
 
+**App Store Connect content descriptors (November 2026)**
+
+- [ ] Answer both questions when submitting an app update or editing the questionnaire. [Apple requires answers for all apps by January 12, 2027](https://developer.apple.com/news/?id=yxkh08us), even when both answers are No.
+- [ ] **Shared Location** covers sharing a person's real-world location with others, including a one-time approximate position or a live location. A map or location permission alone is insufficient evidence.
+- [ ] **Dating and Relationships** covers features that connect people for dating or relationships. It also covers virtual companions that engage in romantic or sexual exchanges, including scripted ones. A general-purpose chat feature alone is insufficient evidence. Expect a minimum rating of 18+ when this descriptor applies.
+- [ ] Check [regional ratings](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions). Brazil assigns A16 for Shared Location and A18 for Dating and Relationships. Check for a verified official Brazilian rating before reporting a mismatch.
+- [ ] Compare actual feature behavior with the submitted answers. If the questionnaire is unavailable, list the answers to verify in App Store Connect.
+
 **Republic of Korea (August 2026 changes):**
 - [ ] Games/Entertainment apps with an official GRAC rating may override the Korean App Store age rating by providing the GRAC Rating Classification Number (RCN) at submission (All / 12+ / 15+ / 19+)
 - [ ] From October 2026, "infrequent profanity and crude humor" and "infrequent mature or suggestive themes" descriptors move from "All" to 12+ in Korea — expect an automatic rating bump if either applies
@@ -267,6 +275,14 @@ const restorePurchases = async () => {
 **Additional rules:**
 - [ ] Metadata (names, subtitles, screenshots, previews) must not include prices, terms, or descriptions that are not specific to that metadata type
 - [ ] Apple may modify inappropriate keywords at any time or take other steps to prevent abuse
+
+**"Free" counts as pricing information:**
+- [ ] Words like "Free", "免費", "Gratis", "$0", "No cost", or "Free trial" in the app name, subtitle, keywords, screenshots, or previews are treated as pricing information, even when the app really is free
+- [ ] This applies to text drawn inside the app UI shown in a screenshot, not just marketing captions added on top. A captured screen with a label such as "Get Started (Free)" or a "FREE" badge is flagged the same way
+- [ ] Check every screenshot and preview frame for price words in captions, overlays, and the in-app screen itself; retake screenshots from a build or demo state that does not show them
+- [ ] Describe what the user gets instead ("Unlimited access", "No account needed") rather than the price
+
+App Review cites 2.3.7 for screenshots that include "Free" in either the caption or the captured app screen. The rejection reads: "Note that references to free or discounted services are considered a price reference and are not appropriate for app metadata." Being accurate about the price is not a defense: the guideline bars pricing information in metadata regardless of whether it is true.
 
 ### 2.3.8 Age-Appropriate Metadata
 
@@ -335,6 +351,16 @@ import googlePlayBadge from './assets/google-play-badge.png'; // Remove from iOS
 - [ ] Events must happen at selected times/dates across storefronts
 - [ ] Event deep link must direct to proper destination
 - [ ] Events may be monetized, following the Section 3 Business rules
+
+### 2.3.14 Creative Assets
+
+Creative assets include images and videos for product page headers and search results. They may depict the app's content, functionality, or brand beyond app-in-use footage; screenshots and previews still follow [2.3.3](#233-screenshots) and [2.3.4](#234-previews).
+
+- [ ] Assets relate to the app and follow standard metadata rules
+- [ ] Appropriate for all audiences, even when the app has a higher age rating
+- [ ] No inappropriate content, misleading references to other apps, unverifiable product claims, or specific/discounted prices
+
+Inspect the supplied asset files or App Store Connect metadata. If unavailable, identify the assets requiring verification. See [Apple's asset best practices](https://developer.apple.com/app-store/asset-best-practices/).
 
 ---
 
@@ -521,6 +547,12 @@ Flag `GCRequiresControllerUserInteraction = true` as an invalid top-level Boolea
 - [ ] Phase out deprecated features, frameworks, technologies
 - [ ] Use APIs/frameworks for intended purposes
 - [ ] Indicate framework integration in app description
+
+**App Store Connect upload check — On-Demand Resources**
+
+- [ ] [Apple announced on November 12, 2026](https://developer.apple.com/help/app-store-connect/release-notes/) that uploads containing On-Demand Resources (ODR) will stop being accepted in early 2027 for new apps and apps that have never used ODR. Confirm the effective date before reporting a current upload block.
+- [ ] Check the release archive for ODR packs. Inspect [Xcode build settings](https://developer.apple.com/documentation/xcode/build-settings-reference) and resource tags together. `ENABLE_ON_DEMAND_RESOURCES = YES` alone does not show the build contains tagged assets.
+- [ ] Verify the app's prior ODR use from release history. If unknown, ask for confirmation. For existing ODR users, recommend [Background Assets](https://developer.apple.com/documentation/backgroundassets) migration without applying the first-use restriction.
 
 **Swift code patterns to flag:**
 ```swift
@@ -868,6 +900,17 @@ const authenticate = async () => {
 - [ ] Provide easily accessible close/skip buttons (large enough for easy dismissal)
 - [ ] Apps must include ability to report any inappropriate or age-inappropriate ads
 
+### 2.5.19 Hidden, Dormant, or Undocumented Features
+
+This rule carries forward the hidden-feature prohibition previously in 2.3.1. Functionality must be clear to users and App Review; concealing undocumented features, including through code obfuscation, can lead to app removal and developer account termination.
+
+**Review for:**
+- [ ] Remote flags, backend configuration, date checks, reviewer detection, or alternate routes that conceal functionality during review and reveal it after approval
+- [ ] Obfuscated code that hides undocumented functionality
+- [ ] Features available to users but inaccessible to App Review; cross-check [2.3.1](#231-feature-disclosure-and-misleading-marketing) review notes
+
+Trace what a flag or route enables before reporting a violation. The presence of remote configuration, a feature flag, or minified code alone does not establish concealment. Downloaded executable code that changes functionality also requires review under [2.5.2](#252-self-contained-bundles).
+
 ---
 
 ## React Native Packages Reference
@@ -893,5 +936,7 @@ const authenticate = async () => {
 - [ ] Verify no hardcoded IP addresses
 - [ ] Check all background modes are legitimately used
 - [ ] Ensure OTA updates (expo-updates/CodePush) only deliver bug fixes, not features
+- [ ] No concealed functionality enabled after approval to evade review (2.5.19)
+- [ ] Creative assets meet 2.3.14, including product page headers and search result assets
 - [ ] Test on IPv6-only network
 - [ ] Verify biometrics use LocalAuthentication APIs

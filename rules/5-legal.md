@@ -8,7 +8,16 @@ description: App Store Review Guidelines Section 5 - Legal (privacy, data collec
 **Section intro (enforcement-relevant):**
 - [ ] Apps must comply with ALL legal requirements in any location where they are made available — it's the developer's obligation to understand and conform to local laws
 - [ ] Apps that solicit, promote, or encourage criminal or clearly reckless behavior will be REJECTED
-- [ ] In extreme cases (e.g. apps facilitating human trafficking or exploitation of children), Apple will notify appropriate authorities
+- [ ] Apps facilitating human trafficking or exploitation of children, including child sexual abuse material, trigger notification of appropriate authorities, App Store removal, and a block from alternative distribution (see Apple's [October 16, 2026 clarification](https://developer.apple.com/news/?id=vvzx6cul))
+
+### China mainland distribution
+
+For apps offered on the China mainland storefront, check **General → App Compliance** in App Store Connect. [Apple requires both declarations](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information) for all apps there. Existing apps need verification by **January 31, 2027** to remain available there.
+
+- [ ] **AI-Generated or Synthetic Content** — Check whether users in China mainland can use generation features such as a chatbot or voice alteration. If so, verify the approved model or algorithm filing and authorization for any third-party technology.
+- [ ] **Security Assessment** — Check separately for covered features such as distributing synthetic content or providing end-to-end encrypted instant messaging. When applicable, verify proof of passing the assessment and the assessment report.
+- [ ] For each question, answer No if the feature is absent or disabled for users in China mainland. Check regional availability before drawing conclusions from a global build or SDK.
+- [ ] Check for Active status on both declarations. Pending Verification still requires follow-up. If status is unknown, request confirmation from an Account Holder or Admin without requesting sensitive documents. Scope any availability risk to China mainland.
 
 ## 5.1 Privacy
 
@@ -289,6 +298,44 @@ class PermissionManager {
 - [ ] Respect user permission settings
 - [ ] Do NOT manipulate, trick, or force consent
 - [ ] Provide alternatives for users who don't consent
+- [ ] A custom screen shown before a system permission prompt uses a neutral button to proceed, such as "Continue" or "Next" — not "Allow", "Enable", "Turn On", or "Grant Access"
+- [ ] The custom pre-permission screen has only one button, which opens the system prompt; do not include Cancel, Close, or other actions that let users bypass that prompt
+- [ ] The screen's text may explain why the permission helps; the button must not ask for the grant
+- [ ] After a denial, explain what won't work and link to Settings rather than asking again
+
+Apple's [privacy guidance for pre-alert screens](https://developer.apple.com/design/human-interface-guidelines/privacy#Pre-alert-screens-windows-or-views) requires a single action that opens the system permission alert. A neutral "Continue" button does not make a screen compliant if it also offers Cancel or Close. Users can decline permission in the system alert; this restriction applies to the custom pre-alert screen, not to the system's denial option.
+
+App Review rejects pre-permission screens whose button directs people to grant access. The rejection reads: "A custom message appears before the permission request, and to proceed users press a 'Enable Location' button. Use words like 'Continue' or 'Next' on the button instead." The same reasoning applies to any permission (location, notifications, camera, contacts, tracking). Treat persistent in-app banners or buttons that tell people to "Allow" a permission as the same risk; a banner that states the effect of the current setting and links to Settings is the pattern Apple suggests.
+
+**Swift:**
+```swift
+// ❌ REJECTION (5.1.1(iv)): the button before the system prompt asks for the grant
+Button("Enable Location") { locationManager.requestWhenInUseAuthorization() }
+Button("Allow Notifications") { requestNotificationAuthorization() }
+
+// ✅ GOOD: explain the benefit in text, keep the button neutral
+Text("Location lets the app alert you when you're near a place you saved.")
+Button("Continue") { locationManager.requestWhenInUseAuthorization() }
+
+// ✅ GOOD: after a denial, state the effect and link to Settings
+Text("Location is off, so nearby alerts are paused.")
+Button("Open Settings") {
+    UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
+}
+```
+
+**React Native / Expo:**
+```typescript
+// ❌ REJECTION (5.1.1(iv))
+<Button title="Enable Location" onPress={() => Location.requestForegroundPermissionsAsync()} />
+
+// ✅ GOOD
+<Text>Location lets the app alert you when you're near a place you saved.</Text>
+<Button title="Continue" onPress={() => Location.requestForegroundPermissionsAsync()} />
+
+// ✅ GOOD: after a denial
+<Button title="Open Settings" onPress={() => Linking.openSettings()} />
+```
 
 #### (v) Account Sign-In
 - [ ] Let users use app without login if no significant account-based features
@@ -547,6 +594,15 @@ const initializeAdvertising = async () => {
 - [ ] Note: the Kids Category parental gate (Guideline 1.3) is generally NOT the same as securing parental consent to collect personal data under privacy statutes — both may be needed
 - [ ] Terms "For Kids" and "For Children" reserved for Kids Category
 - [ ] Non-Kids Category apps cannot imply main audience is children
+
+#### Regional age assurance
+
+[Apple's age assurance guidance](https://developer.apple.com/support/age-assurance/) covers regional obligations across app categories. A store age rating alone cannot establish whether the required runtime checks work. Apple describes the App Review process as unchanged.
+
+- [ ] Verify the applicable regions, account creation dates and OS versions. In California, the Declared Age Range API automatically shares age categories on request for Apple Accounts created on or after January 1, 2027. This requires iOS, iPadOS, or macOS 27.3 or later.
+- [ ] Where required, verify Declared Age Range handling, including the case where sharing is unavailable. Check `AgeRangeService.requiredRegulatoryFeatures` on supported systems instead of assuming the same rules for every user.
+- [ ] Where significant changes require parental consent, review the PermissionKit consent flow and check that access to affected features is withheld while consent is pending. Test approval, refusal and revocation in Sandbox. Verify handling of `RESCIND_CONSENT` when using App Store Server Notifications.
+- [ ] If regional applicability or the significance of a change is unclear, identify the question for legal review. Avoid a blanket rejection finding based on a missing framework import.
 
 ### 5.1.5 Location Services
 - [ ] Use ONLY when directly relevant to features

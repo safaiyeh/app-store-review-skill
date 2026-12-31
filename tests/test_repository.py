@@ -26,7 +26,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertTrue((ROOT / f"release-notes/v{version}.md").is_file())
 
     def test_bundled_markdown_links_resolve(self):
-        documents = [ROOT / "README.md", ROOT / "SKILL.md"]
+        documents = [ROOT / "README.md", ROOT / "SKILL.md", ROOT / "skills/app-store-review/SKILL.md"]
         for directory in ("references", "rules", "release-notes", "tests/scenarios"):
             documents.extend((ROOT / directory).glob("*.md"))
         for document in documents:
@@ -42,7 +42,13 @@ class RepositoryTests(unittest.TestCase):
     def test_plugins_bundle_the_skill_root(self):
         codex = json.loads((ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
         claude = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(codex["skills"], "./")
+        skills = (ROOT / codex["skills"]).resolve()
+        self.assertEqual(skills, ROOT / "skills")
+        entry = skills / codex["name"] / "SKILL.md"
+        adapter = entry.read_text(encoding="utf-8")
+        self.assertIn("name: app-store-review", adapter)
+        self.assertIn("metadata", adapter.split("---", 2)[1])
+        self.assertIn("(../../SKILL.md)", adapter)
         self.assertEqual(claude["plugins"][0]["source"], "./")
         for name in ("SKILL.md", "references/asc-setup.md", "references/metadata-audit.md",
                      "references/metadata-fixes.md"):
