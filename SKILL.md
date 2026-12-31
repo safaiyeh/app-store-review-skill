@@ -37,7 +37,7 @@ Use this skill when:
 | Code review | Read relevant rule files below. No ASC installation or authentication needed. |
 | Local metadata, screenshots, or an export | Read [Metadata audit](references/metadata-audit.md). No ASC connection needed. |
 | Connected metadata review | Read [ASC setup](references/asc-setup.md), then [Metadata audit](references/metadata-audit.md). Reuse existing setup. |
-| Prepare or apply metadata fixes | Read [Metadata fixes](references/metadata-fixes.md). Preserve the selected target and baseline; validate the proposed diff and verify the result. |
+| Prepare or apply metadata fixes | Use [Metadata audit](references/metadata-audit.md) first, including [ASC setup](references/asc-setup.md) for connected work. Then read [Metadata fixes](references/metadata-fixes.md). Preserve the selected target and baseline; validate the proposed diff and verify the result. |
 
 Load only the references required for the user's task. The user's local agent runs `asc` directly and uses its existing file tools for proposals and comparisons. This skill has no runtime scripts or Python dependency. Agent setup is the existing skill installation; additional skill packs, MCP servers, global agent configuration, and repository initialization are optional, not prerequisites.
 

@@ -6,77 +6,62 @@ The user's local agent performs this workflow with its existing file tools and t
 
 The main text workflow updates **nonempty fields in existing localizations**. Locale creation/deletion, clearing fields, declarations, and media have separate guided paths below. Submitting and releasing require their own task authorization.
 
-## Preserve the baseline and prepare corrections
+## Prepare a local proposal
 
-Retain the successful explicit-target export and its receipt from [Metadata audit](metadata-audit.md). Record the selected profile, app ID, bundle ID, platform, version string, version ID, app-info ID, and CLI version with the proposal. Verify receipt IDs and exported locale inventory against that selection. Use fresh private directories and keep the original export untouched.
+Keep original files untouched. For an offline request, copy the supplied files, edit only requested fields in the copy, and show a field-by-field diff. For pasted text, make a separate proposal. Report missing facts or unsupported formats. Stop here without installing ASC or contacting Apple. A later connected request needs its own fresh baseline and reconciliation with the proposal.
 
-Copy the baseline directory to a new `proposed/` directory using the agent's file tools. Edit only requested corrections in that full copy. Preserve locale filenames, the observed `version/` or `versions/` layout, and unrelated fields. Do not invent feature, purchase, privacy, support, or legal facts to satisfy a validator.
+For connected work, retain the explicit-target export, receipt and both paginated localization lists from the audit. Record the profile, app and bundle IDs, platform, version string and ID, app-info ID, CLI version and fetch time. Match each proposed change to exactly one existing **localization ID** under the intended parent and locale. Keep app-info and version records distinct even for the same language. Stop on mismatched receipts, incomplete affected inventories or ambiguous records.
+
+Copy the full baseline into a new private proposed directory. Preserve filenames and layout. Edit only authorized proposal fields and compare the full copy with the baseline. Never invent feature, pricing, privacy, rights or support facts. Validate the full canonical copy offline:
 
 ```sh
 asc metadata validate --dir "$AUDIT_DIR/proposed" --output json
 ```
 
-Compare the full proposal with the baseline. Save a reviewable change list containing each affected resource/file, locale, field, original value, proposed value, and reason. A table or structured JSON is sufficient; there is no required custom schema. Check that unrelated fields and locales are unchanged. If nothing changed, report that and skip writes.
+Inspect exit status and issues. Resolve invalid proposals before writing. If validation is unavailable, the format is unsupported or errors remain, deliver the local proposal with limitations. Never upload the directory. In [ASC 1.5.4's planner](https://github.com/rorkai/App-Store-Connect-CLI/blob/a29ab94/internal/cli/metadata/push.go#L1006-L1109), an omitted localization can become a planned deletion even though omitted fields are ignored. Avoid bulk metadata apply/push, fallback files, delete flags and clear flags for this workflow.
 
-For noncanonical or unfamiliar exports, continue the local audit but inspect the installed CLI's supported format before preparing a remote payload. Do not discard unsupported input or rename directories merely to make validation pass. Locale additions, missing records, or clearing fields require an explicit separate operation.
+## Preview without writing
 
-## Refresh, compare, and preview
+Inspect `asc localizations update --help`. The examples below are **live writes**. There is no dry-run for this command in the checked versions. Prepare a local preview with the target, parent, localization ID, locale, field, exact original and proposed values, reason, and corresponding flags for each change. Disclose live effects such as promotional text or shared app-info changes. If no differences remain, skip writes. For preparation only, deliver the preview and stop. If asked to apply and authorization is incomplete, ask once for the missing scope. Revalidate any revised proposal.
 
-Before any remote write, repeat the same explicit-target pull into a **fresh** directory and save its receipt. Check that the selected app/version/app-info still have the intended identity/state. Do not use the CLI's implicit latest-version selection.
+## Refresh before each request
 
-```sh
-asc --profile PROFILE metadata pull --app APP_ID --app-info APP_INFO_ID \
-  --version VERSION_STRING --platform IOS --dir "$AUDIT_DIR/current" \
-  --output json > "$AUDIT_DIR/pull-current.json"
-```
+Immediately before each write, repeat target and editability checks, the explicit pull into a fresh directory, and paginated lists from [Metadata audit](metadata-audit.md). Check command exits, receipts, parent IDs and localization IDs. Use raw attributes for exact comparisons because canonical export can trim whitespace or omit empty fields. Preserve Unicode, internal whitespace and punctuation. Distinguish missing, null and empty values. Reconcile any unexplained difference before continuing.
 
-Compare each intended field against its recorded original and proposed values:
-
-| Current value | Action |
+| Current state | Action |
 |---|---|
-| Equals the proposed value | Already applied; omit it from the pending payload. |
-| Equals the original value | Pending; include the proposed value. |
-| Differs from both, or the locale disappeared | Conflict; preserve the current state and reconcile before writing. |
+| Same target and current field equals proposed | Verified by read-back. Omit the field. |
+| Same target and current field equals original | Pending. Include only the reviewed nonempty value. |
+| Other value, changed identity, disappeared locale or locked state | Stop the batch. Report the conflict and reconcile before continuing. |
+| Incomplete or failed read | Stop writes. Mark verification unavailable until a successful refresh. |
 
-Check field presence as well as text: an absent field and an empty string can have different meanings. Compare JSON values rather than formatting; account for the tested CLI trimming outer whitespace. Preserve punctuation, internal whitespace, Unicode, and locale names. Unrelated remote changes are not a reason to overwrite an entire export.
+Check all outstanding changes before starting and refresh again after a delay or interrupted run. If any previously verified value has changed again, treat it as a conflict even if it returned to the original. Preserve unrelated edits. A read followed by a write is not atomic. A concurrent change in that interval can be overwritten undetected. Coordinate exclusive editing if that risk is unacceptable.
 
-Create a **new** `payload/` directory containing only pending fields in their canonical locale files. Use the same app-info/version directory layout as the export. For example, changing only a description produces one version-locale JSON file containing only `{"description": "the agreed text"}`. Do not reuse an old payload directory, include unchanged fields, or create files for missing locales. If no changes remain, skip apply and verify the current export.
+## Apply and verify one localization at a time
 
-Run the actual CLI preview against this sparse payload:
-
-```sh
-asc --profile PROFILE metadata apply --app APP_ID --app-info APP_INFO_ID \
-  --version VERSION_STRING --platform IOS --dir "$AUDIT_DIR/payload" \
-  --dry-run --output json > "$AUDIT_DIR/dry-run.json"
-```
-
-Check each exit status. Compare the actual CLI dry-run to the change list: exact target, locales, fields, values, and operation types must match pending updates. Stop if it creates/deletes localizations, changes unexpected fields, clears data, or resolves a different version. Sparse payloads may fail an offline validator's required-field checks; validate the full proposed copy and use the remote dry-run to assess the sparse update instead of adding unrelated fields to the payload.
-
-Do not use `--allow-deletes` or add `default.json`. Upstream documents that omitted fields are no-ops and fallback files can expand locale coverage; see [metadata semantics](https://github.com/rorkai/App-Store-Connect-CLI/blob/main/commands/metadata.mdx). Some fields, such as promotional text, may affect the live page without a new version; disclose the expected effect in the preview.
-
-If authorization is missing, present the complete proposal and ask once. If the user changes the proposal, regenerate and validate it. If there is a material delay or remote state changes while discussing it, refresh and preview again before writing. A pre-write read reduces drift risk but does not make the ASC operation atomic or lock out other editors.
-
-## Apply and read back
-
-Within the user's authorization, apply the exact inspected payload:
+Within authorization, group pending fields for the **same** localization into one request. Prefer the verified localization ID when installed help supports it (checked with 5.7.0). Choose only the applicable example. Replace placeholders with verified values and pass text as literal argument values using argument arrays or safely quoted variables. Never interpolate retrieved text into shell source. These commands are for public listing text only.
 
 ```sh
-asc --profile PROFILE metadata apply --app APP_ID --app-info APP_INFO_ID \
-  --version VERSION_STRING --platform IOS --dir "$AUDIT_DIR/payload" \
-  --output json > "$AUDIT_DIR/apply-result.json"
+asc --profile PROFILE localizations update --type version --id VERSION_LOCALIZATION_ID \
+  --description "$DESCRIPTION" --whats-new "$WHATS_NEW" --output json
+asc --profile PROFILE localizations update --type app-info --id INFO_LOCALIZATION_ID \
+  --subtitle "$SUBTITLE" --output json
 ```
 
-Record success/failure per operation where the CLI provides it. Do not claim the entire batch succeeded from one successful request. Pull again into a fresh `after/` directory using the same explicit target:
+[ASC 1.5.4](https://github.com/rorkai/App-Store-Connect-CLI/blob/a29ab94/internal/cli/localizations/update.go#L20-L40) requires the exact stored locale and explicit parent instead of `--id`. Use this alternative only when supported. Here VERSION_ID is a resource ID. Never substitute the version string or guess the locale. If neither form can target the intended record, stop at the proposal.
 
 ```sh
-asc --profile PROFILE metadata pull --app APP_ID --app-info APP_INFO_ID \
-  --version VERSION_STRING --platform IOS --dir "$AUDIT_DIR/after" \
-  --output json > "$AUDIT_DIR/pull-after.json"
+asc --profile PROFILE localizations update --type version --version VERSION_ID \
+  --locale LOCALE --description "$DESCRIPTION" --whats-new "$WHATS_NEW" --output json
+asc --profile PROFILE localizations update --type app-info --app APP_ID --app-info APP_INFO_ID \
+  --locale LOCALE --subtitle "$SUBTITLE" --output json
 ```
 
-Check the receipt and compare actual values with the proposal field by field. Mark a correction `verified` only when its proposed value was fetched from the selected target. Old values remain pending; unexpected values are conflicts; a failed read leaves verification unavailable. Compare unaffected fields/locales with the pre-write export and report unexpected changes without automatically restoring them. This verifies text values, not Apple's eventual review decision. Re-run relevant readiness checks when useful and report remaining findings.
+Omit flags for every unchanged or unauthorized field, even when present in an example. Other version flags include `--keywords`, `--support-url`, `--marketing-url` and `--promotional-text`. App-info supports `--name`, `--privacy-policy-url`, `--privacy-choices-url` and `--privacy-policy-text`. Confirm support in installed help.
 
-For partial failure, fetch actual state first. Reapply the comparison table, prepare a fresh payload with **only pending fields**, and inspect a new dry-run before retrying. Do not replay the full original export or blindly retry uploads. If any field conflicts, reconcile the proposal first. Bound retries to a diagnosed transient problem; stop on repeated authorization, validation, or state failures. Restoring baseline values would be another live change requiring a fresh comparison and appropriate authorization, not an automatic rollback.
+After **each** request, including a timeout or nonzero exit, fetch fresh lists and an export for the same target before another write. Apply the comparison table to the fetched data. Record the command outcome separately from verification. Verify only values actually read back. Report unexpected changes to unrelated fields or locales without restoring them automatically.
+
+On partial success, rebuild the preview from pending fields only. Never replay a verified update. Retry only a diagnosed transient failure after a fresh comparison, at most once. Stop on persistent errors, denied access, conflicts or uncertain state. A rollback requires its own comparison and authorization.
 
 ## Other metadata fixes
 

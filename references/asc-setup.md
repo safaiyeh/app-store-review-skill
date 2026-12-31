@@ -6,7 +6,7 @@ Use this reference only for a connected metadata audit or remote fixes. A code r
 
 1. Check whether the host supports shell commands and, for visual review, image inspection. Without those capabilities, review supplied text/assets and state the limits. Do not install a different agent or silently change its configuration.
 2. Locate `asc`, run `asc version` and `asc --help`, and identify the **Rork App-Store-Connect-CLI** (formerly under rudrankriyam). Other executables named `asc` are not interchangeable.
-3. Inspect the needed command's `--help`. The reference recipes were checked against **1.5.4, commit a29ab94**. This is a tested command baseline, not a claim that every newer release is compatible. Check `metadata pull`, `metadata apply`, `metadata validate`, `validate`, and their target/output flags before using them. Optional command gaps should reduce coverage, not trigger unrelated upgrades.
+3. Inspect the needed command's `--help`. The baseline is **1.5.4, commit a29ab94**. Direct localization ID updates were checked against 5.7.0 help. This is a tested command baseline, not a claim that every newer release is compatible. Check `metadata pull`, `localizations update` (only for writes), `metadata validate`, `validate`, and their target/output flags before using them. Optional command gaps should reduce coverage, not trigger unrelated upgrades.
 4. Run `asc auth status --output json` without `--verbose`. If setup is broken, `asc auth doctor` diagnoses it; do not add `--fix` automatically. Avoid printing credential configuration files or `asc auth token`.
 5. Preserve profiles, environment-based CI credentials, and repository-local configuration. Use `asc --profile PROFILE ...` for the chosen account instead of switching the global default. A profile may still obtain missing fields from environment variables; use supported `--strict-auth` when verifying an unambiguous credential source. Do not enumerate every stored account with network validation when only one is in scope.
 
@@ -30,7 +30,7 @@ No `asc init`, `asc docs init`, or `asc install-skills` is required. These creat
 
 Reuse existing credentials first. If missing, guide the user to [Apple's API key setup](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/). Request account access/key creation from the appropriate account owner when necessary. Prefer the least access that supports the task; do not assume every key has access to every resource. Apple team keys are role-based and apply across all apps in the account; individual keys follow the user's access.
 
-Ask for a local `.p8` file path and the non-secret identifiers, not the private key's contents. With a team key, the verified baseline recipe is:
+Only register credentials when authorized. Choose an unused profile name and check the default before and after setup. Never overwrite a profile or change the default without authorization. Ask for a local `.p8` file path and the non-secret identifiers, not the private key's contents. With a team key, the verified baseline recipe is:
 
 ```sh
 asc auth login --name PROFILE --key-id KEY_ID --issuer-id ISSUER_ID \
@@ -51,7 +51,7 @@ asc --profile PROFILE versions list --app APP_ID --platform IOS --paginate --out
 asc --profile PROFILE apps info list --app APP_ID --output json
 ```
 
-Choose the intended platform/version and the app-info record matching its state. Ask only if context cannot resolve multiple accounts, apps, versions, or records. Do not choose the first record or automatically select a live version. Record profile, bundle ID, app ID, platform, version string, version ID, app-info ID, CLI version, and fetch time. Commands accepting `--version` are inconsistent: metadata pull/apply use a **version string**, while localization commands use a **version resource ID**.
+Choose the intended platform/version and the app-info record matching its state. Ask only if context cannot resolve multiple accounts, apps, versions, or records. Do not choose the first record or automatically select a live version. Record profile, bundle ID, app ID, platform, version string, version ID, app-info ID, CLI version, and fetch time. Commands accepting `--version` are inconsistent: metadata pull use a **version string**, while localization commands use a **version resource ID**.
 
 Confirm field editability for the chosen state before preparing a remote operation. A locked field does not authorize creating a new version or changing submission state. Once resolved, use explicit targets in every connected command and proceed to [Metadata audit](metadata-audit.md).
 

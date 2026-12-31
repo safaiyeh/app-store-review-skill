@@ -48,7 +48,7 @@ Install the skill in your existing agent using one of the methods above. Code re
 | Connected metadata audit | Shell access, compatible [Rork asc CLI](https://github.com/rorkai/App-Store-Connect-CLI), and access to the chosen app |
 | Prepare/apply text fixes | Agent file tools; compatible ASC CLI and app access for connected writes |
 
-The command recipes were checked against ASC **1.5.4 (a29ab94)**. The agent checks installed command help rather than assuming every version uses the same flags, and preserves the actual export layout. Other executables named `asc` are not interchangeable. See [setup and compatibility](references/asc-setup.md).
+The baseline recipes target ASC **1.5.4 (a29ab94)**. ASC **5.7.0** also supports direct localization IDs. The agent checks installed command help rather than assuming every version uses the same flags, and preserves the actual export layout. Other executables named `asc` are not interchangeable. See [setup and compatibility](references/asc-setup.md).
 
 Your local agent runs `asc` directly and uses its existing tools to inspect and edit files. The skill has no runtime scripts or Python dependency. No additional agent runtime, MCP server, ASC skill pack, or global configuration change is required. Onboarding preserves existing authentication profiles. Keys stay in your supported credential storage, outside reports and repositories.
 
@@ -67,10 +67,10 @@ This skill works with Codex and AI coding agents that support the skills.sh stan
 1. **Ask for a code, local metadata, or connected review.** The agent loads the relevant workflow and rule files.
 2. **Collect scoped evidence.** Connected reviews resolve the account, app, platform, version, and locales before fetching metadata.
 3. **Review findings and coverage.** Confirmed issues, items needing verification, optional improvements, and unavailable evidence are distinguished.
-4. **Prepare fixes when requested.** Text changes are proposed locally with before/after diffs and a CLI dry-run.
+4. **Prepare fixes when requested.** Text changes are proposed locally with before/after diffs. The localization update command has no dry-run.
 5. **Apply within your authorization and verify.** Refresh current state, stage only changed fields, apply the reviewed changes, and fetch the result. Submission and release remain separate actions.
 
-The main text workflow handles nonempty field updates to existing localizations. Locale creation/deletion, clearing fields, screenshot replacement, category/age declarations, and privacy-label edits have separate guidance. The agent uses verified app facts and respects submission-state limits. See [audit workflow](references/metadata-audit.md) and [fix workflow](references/metadata-fixes.md).
+The main text workflow handles nonempty field updates to existing localizations. Locale creation/deletion, clearing fields, screenshot replacement, category/age declarations, and privacy-label edits have separate guidance. Fresh reads detect conflicts before each update, but concurrent editors can still overwrite one another between requests. The agent uses verified app facts and respects submission-state limits. See [audit workflow](references/metadata-audit.md) and [fix workflow](references/metadata-fixes.md).
 
 ### Example Prompts
 
@@ -118,7 +118,7 @@ app-store-review-skill/
 ├── references/
 │   ├── asc-setup.md            # Optional installation, auth, target selection
 │   ├── metadata-audit.md       # Collection, evidence, coverage, findings
-│   └── metadata-fixes.md       # Proposals, dry-run, writes, recovery
+│   └── metadata-fixes.md       # Proposals, previews, writes, recovery
 ├── tests/                     # Maintainer-only fixtures and agent evaluations
 ├── release-notes/             # Prepared release notes
 └── rules/
@@ -254,13 +254,13 @@ Maintainers can run packaging and evaluation-harness tests with Python 3.10+ and
 python3 -m unittest discover -s tests -v
 ```
 
-With the compatible ASC CLI installed, also exercise its offline metadata validator:
+With the compatible ASC CLI installed, also exercise its offline metadata validator and check localization flags against installed help:
 
 ```sh
 ASC_OFFLINE_TESTS=1 python3 -m unittest discover -s tests -v
 ```
 
-The optional check does not authenticate or access a real app. CI runs the offline suite on Linux, macOS, and Windows with Python 3.10 and 3.13. [Behavioral scenarios](tests/scenarios/README.md) cover fresh setup, audit-only execution, partial access, ambiguous targets, source disagreements, and recovery. These evaluate an agent following the skill through a simulated CLI. Passing packaging and harness tests alone does not establish correct agent behavior.
+The optional checks run without authentication or real app access. CI runs the offline suite on Linux, macOS, and Windows with Python 3.10 and 3.13. [Behavioral scenarios](tests/scenarios/README.md) cover fresh setup, audit-only execution, partial access, ambiguous targets, source disagreements, and recovery. These evaluate an agent following the skill through a simulated CLI. Passing packaging and harness tests alone does not establish correct agent behavior.
 
 Keep policy guidance in `rules/`, workflow instructions in `references/`, and real secrets/customer artifacts out of fixtures. Change command recipes only with help/source verification and update the tested compatibility notes. [v2.0.0 release notes](release-notes/v2.0.0.md) describe the new workflows and migration.
 
