@@ -135,6 +135,12 @@ If mirroring specific software/services (not generic host device):
 - [ ] Use one app with search, configuration, downloadable content, or in-app purchase for legitimate variations
 - [ ] Flag app-generator workflows that mint many near-identical apps from the same template
 
+**Check for an App Replacement migration before flagging multiple bundle IDs**
+
+- [ ] For iOS or iPadOS 27.2 or later, check whether the developer is using [App Replacement](https://developer.apple.com/news/migrate-users-with-app-replacement) to migrate existing users. Verify that both apps belong to the same Apple Developer Program account and serve substantially the same purpose with equivalent core functionality.
+- [ ] Verify approval for the [App Replacement entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.superseded-application-identifiers). Check that `com.apple.developer.superseded-application-identifiers` lists the original app identifiers in the intended priority order.
+- [ ] Confirm TestFlight coverage of the first-launch choice and transfer of data and settings. Distinguish a replacement from multiple parallel variants. An entitlement entry alone does not establish approval or exempt unrelated variants from 4.3(a).
+
 ### 4.3(b) Category Saturation
 - [ ] Do not submit apps that are indistinguishable from what is already widely available
 - [ ] Opportunistic variants of existing categories or popular apps degrade App Store discovery and overall quality

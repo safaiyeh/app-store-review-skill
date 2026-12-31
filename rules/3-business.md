@@ -271,6 +271,15 @@ struct SubscriptionInfo {
 }
 ```
 
+#### Subscription retention messages
+
+If the app uses [App Store Connect retention messaging](https://developer.apple.com/help/app-store-connect/manage-subscriptions/configure-retention-messages/), review the cancellation message separately from the subscription paywall.
+
+- [ ] Check each localized header and body. App Review rejects offer mentions, discounts, or specific prices in these fields. For example, flag “Stay for 30% off” even if the discount is real. Ineligible subscribers can see the same copy.
+- [ ] Keep promotional terms in the associated retention offer. Preview the message with and without the offer. The ordinary purchase screen still needs clear pricing.
+- [ ] Allow accurate descriptions of what access ends with the subscription. Flag coercive or unsupported claims for revision.
+- [ ] Identify the draft or published version reviewed. If only app code is available, record the message copy as unverified.
+
 ### 3.1.3 Other Purchase Methods
 
 The following may use purchase methods other than IAP. Important preamble rules:
