@@ -4,7 +4,11 @@ An AI agent skill that exhaustively evaluates iOS, macOS, tvOS, watchOS, and vis
 
 **Supports:** Swift, Objective-C, **React Native**, and **Expo** apps
 
-**Current through:** Apple's official [October 16, 2026 App Review Guidelines update](https://developer.apple.com/news/?id=92th7e5i)
+This skill covers Apple's [October 16, 2026 App Review Guidelines update](https://developer.apple.com/news/?id=92th7e5i).
+
+**December 2026 submission checks**
+
+Apple requires all apps to complete [two age rating declarations](https://developer.apple.com/news/?id=yxkh08us) for **Shared Location** and **Dating and Relationships** by January 12, 2027. The checklist also covers China mainland compliance, subscription retention messages, On-Demand Resources, App Replacement, and regional age assurance.
 
 ## Installation
 

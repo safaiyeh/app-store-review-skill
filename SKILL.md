@@ -4,7 +4,7 @@ description: Evaluates code against Apple's App Store Review Guidelines. Use thi
 license: MIT
 metadata:
   author: safaiyeh
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # App Store Review Guidelines Checker
@@ -13,7 +13,11 @@ Comprehensive guide for evaluating iOS, macOS, tvOS, watchOS, and visionOS app c
 
 **Supports:** Swift, Objective-C, React Native, and Expo apps
 
-**Guidelines current through:** Apple's [October 16, 2026 App Review Guidelines update](https://developer.apple.com/news/?id=92th7e5i), verified against the current English guidelines. Includes AI content creation and nonconsensual intimate imagery safeguards (1.2), creative assets (2.3.14), hidden features (2.5.19), revised purchase-link entitlements (3.1.1(a)), and alternative-distribution enforcement (5). Also covers social media age-rating questions, Republic of Korea age rating changes, and Brazil/EU alternative payment and distribution terms.
+This skill covers Apple's [October 16, 2026 App Review Guidelines update](https://developer.apple.com/news/?id=92th7e5i), verified against the current English guidelines. Includes AI content creation and nonconsensual intimate imagery safeguards (1.2), creative assets (2.3.14), hidden features (2.5.19), revised purchase-link entitlements (3.1.1(a)), and alternative-distribution enforcement (5). Also covers social media age-rating questions, Republic of Korea age rating changes, and Brazil/EU alternative payment and distribution terms.
+
+**December 2026 submission checks**
+
+Apple requires all apps to complete [two age rating declarations](https://developer.apple.com/news/?id=yxkh08us) for **Shared Location** and **Dating and Relationships** by January 12, 2027. The checklist also covers China mainland compliance, subscription retention messages, On-Demand Resources, App Replacement, and regional age assurance.
 
 ## When to Apply
 
@@ -273,6 +277,13 @@ Softer signals count too: if the user repeatedly dismisses the same kind of find
 - [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)
 - [October 16, 2026 App Review Guidelines update](https://developer.apple.com/news/?id=92th7e5i)
 - [Nonconsensual intimate imagery and bait-and-switch clarification (October 2026)](https://developer.apple.com/news/?id=vvzx6cul)
+- [New age rating declarations (November 2026)](https://developer.apple.com/news/?id=yxkh08us)
+- [Age rating values and definitions](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions)
+- [China mainland compliance declarations](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information)
+- [Subscription retention messages](https://developer.apple.com/help/app-store-connect/manage-subscriptions/configure-retention-messages/)
+- [App Store Connect release notes on On-Demand Resources](https://developer.apple.com/help/app-store-connect/release-notes/)
+- [App Replacement](https://developer.apple.com/news/migrate-users-with-app-replacement)
+- [Regional age assurance](https://developer.apple.com/support/age-assurance/)
 - [June 8, 2026 App Review Guidelines update](https://developer.apple.com/news/?id=a233fmpw)
 - [Age rating questionnaire: social media questions (July 2026)](https://developer.apple.com/news/?id=tlur8uvi)
 - [Age rating updates for the Republic of Korea (August 2026)](https://developer.apple.com/news/?id=oj3r9pvw)
