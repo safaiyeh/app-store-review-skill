@@ -150,6 +150,27 @@ If mirroring specific software/services (not generic host device):
 - [ ] Low-quality or low-effort examples include drinking games, Kama Sutra, fart, and burp apps
 - [ ] Repeated submissions of mediocre, low-quality, or low-effort apps may lead to Developer Program removal
 
+**Measure saturation instead of guessing it**
+
+- [ ] Ask for the one search term that should find this app and count its first 25 results in the main storefront: how many have 1,000 or more ratings, and how many were released in the last 6 months. Many new apps for the same job mean that reviewers see this idea every week.
+
+```bash
+TERM="cups to grams"; COUNTRY=us
+curl -sG "https://itunes.apple.com/search" --data-urlencode "term=$TERM" \
+  -d entity=software -d country=$COUNTRY -d limit=25 | jq '
+  (now - 183*86400) as $half_year |
+  { established: [.results[] | select(.userRatingCount >= 1000)] | length,
+    new_in_6_months: [.results[] | select((.releaseDate | fromdate) > $half_year)] | length,
+    leaders: [.results | sort_by(-.userRatingCount)[:5][] | {name: .trackName, ratings: .userRatingCount, id: .trackId}] }'
+```
+
+- [ ] Compare the app with the descriptions of those leaders and list at least three differences that a reviewer can see in this build, each with its screen. New colors, icons, or wording are not differences.
+- [ ] Flag a difference that exists only in the metadata, behind a feature flag, or as "coming soon" (also 2.3.1)
+- [ ] When no difference is left, read the newest 1-star and 2-star reviews of the leaders. A complaint that many people share is a difference that reviewers and customers understand. [appopportunity.com/check](https://appopportunity.com/check) shows both counts and the sorted complaints for any idea, free.
+- [ ] Put the differences and their screens into the App Review notes
+
+Treat the counts as evidence, not as a verdict: a crowded search with a clearly different app can pass, and an empty search can still fail 4.2.
+
 **Code and repository patterns to flag:**
 ```typescript
 // FLAG: white-label spam with only metadata or asset swaps

@@ -229,7 +229,7 @@ const text = "Also available on Android"; // REJECTION
 - [ ] Sufficient native functionality (not just web wrapper)
 - [ ] No copycat concerns
 - [ ] Original app name and branding
-- [ ] No duplicate Bundle ID spam or low-effort saturated-category clones
+- [ ] No duplicate Bundle ID spam or low-effort saturated-category clones ([count the lookalikes](rules/4-design.md#43b-category-saturation) before judging)
 - [ ] For an [App Replacement](rules/4-design.md#43a-bundle-id-restrictions), verify the entitlement and migration flow before flagging duplicate apps.
 - [ ] Live Activities, push notifications, and Game Center are not used for spam, phishing, or unsolicited messages
 - [ ] Extensions comply with guidelines
